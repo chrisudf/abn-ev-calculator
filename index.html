@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABN 电车计算器</title>
+<meta name="claude:search" content="A calculator in Chinese for Australian sole traders buying an electric car under an ABN. Enter price, business use, profit and loan to see GST credits, depreciation, tax saved, cost after tax, a year by year table and what selling the car would trigger. Navy and blue, with bars.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1624);--ink:light-dark(#10233f,#e8eef6);--soft:light-dark(#4d5d73,#a9b8ca);--line:light-dark(#d0dae4,#2c3b50);--wash:light-dark(#edf4fb,#142236);--blue:light-dark(#205dc0,#7fb0ff);--navy:light-dark(#112446,#0a1220);--red:light-dark(#b3301f,#ff9c8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Overpass,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul,fieldset,dl,dd{margin:0;padding:0}h1{font-size:clamp(30px,4.5vw,44px);line-height:1.2}h2{font-size:24px;line-height:1.3}
+.band{padding:clamp(24px,4vw,48px) max(16px,4vw,calc((100vw - 1180px)/2))}
+.top{background:var(--navy);color:#fff}.top p{color:#cfdef2;margin-top:8px;max-width:42em}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+fieldset{border:0;display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:14px 16px}legend{font-weight:700;padding:0;margin-bottom:10px;font-size:18px}
+form{display:grid;gap:24px}label{display:block;font-size:14px;color:var(--soft)}label.wide,.wide{grid-column:1/-1}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px;height:44px;width:100%;padding:0 12px;margin-top:4px}
+input[type=range]{padding:0;border:0;accent-color:var(--blue);background:none}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--blue);flex:none}.check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px}
+input[aria-invalid=true]{border:2px solid var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}details fieldset{margin-top:8px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--soft);border-radius:8px;min-height:44px;padding:0 16px;justify-self:start;cursor:pointer}
+.best td{font-weight:700;color:var(--blue)}[aria-pressed=true]{background:var(--blue);color:var(--bg);font-weight:700}.big{font-size:clamp(44px,7vw,68px);font-weight:800;line-height:1.1;color:var(--blue);font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.6em;gap:10px;align-items:center;padding:7px 0}.row b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:22px;position:relative}.bar i{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:3px;min-width:2px}.bar .all{background:var(--soft)}.last{border-top:2px solid var(--ink);margin-top:6px;font-weight:700}
+.note{color:var(--soft);font-size:14px}.warn{border:1px solid var(--red);border-radius:8px;padding:10px 14px;margin-top:12px;font-size:15px}
+.wash{background:var(--wash)}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:12px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--soft)}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin-top:12px}dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}dl .sum{border-top:2px solid var(--ink);padding-top:8px;font-weight:700}
+ul{padding-left:1.2em}li{margin-top:8px}a{color:var(--blue)}
+@media(min-width:821px){[aria-live]{position:sticky;top:16px}}th:not(:first-child){white-space:normal;text-wrap:balance}#ways td:first-child{white-space:normal}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.row{grid-template-columns:7.4em minmax(0,1fr) 5.2em;font-size:14px}th,td{padding:8px 5px;font-size:13px}}
+</style></head><body>
+<header class="band top"><h1>用 ABN 买电车，实际要花多少？</h1><p>适用于澳洲 sole trader。算上 GST、折旧、利息和养车费的抵扣，看看税后的真实成本。</p></header>
+<main>
+<section class="band two">
+<form id="form" novalidate>
+<fieldset><legend>车和生意</legend>
+<label>落地价 $<input id="price" inputmode="decimal"></label>
+<label>持有年数<select id="years"><option>1<option>2<option>3<option>4<option>5<option>6<option>7<option>8<option>9<option>10</select></label>
+<label class="wide">生意用途 <b id="bizOut"></b><input id="business" type="range" min="0" max="100" step="5"></label>
+<label>生意年利润（扣车费前）$<input id="profit" inputmode="decimal"></label>
+<label>其他应税收入（如工资）$<input id="other" inputmode="decimal"></label>
+<label class="check wide"><input id="gst" type="checkbox">已注册 GST</label></fieldset>
+<fieldset><legend>付款</legend>
+<label class="wide">方式<select id="pay"><option value="loan">贷款<option value="cash">全款</select></label>
+<label data-loan>贷款年数<select id="term"><option>1<option>2<option>3<option>4<option>5<option>6<option>7</select></label>
+<label data-loan>贷款年利率 %<input id="rate" inputmode="decimal"></label>
+<label data-loan>首付 $<input id="deposit" inputmode="decimal"></label>
+<label data-loan>贷款尾款 balloon %<input id="balloon" inputmode="decimal"></label></fieldset>
+<fieldset><legend>和其他买法比较</legend>
+<label>offset 利率 %<input id="offset" inputmode="decimal"></label>
+<label>Novated lease 利率 %<input id="leaseRate" inputmode="decimal"></label></fieldset>
+<details><summary>养车费、折旧和卖车价</summary><fieldset>
+<label>每年公里数<input id="km" inputmode="decimal"></label>
+<label>充电（澳分/公里）<input id="energy" inputmode="decimal"></label>
+<label>保险 $/年<input id="insurance" inputmode="decimal"></label>
+<label>保养和轮胎 $/年<input id="service" inputmode="decimal"></label>
+<label>注册费和 CTP $/年<input id="rego" inputmode="decimal"></label>
+<label>落地价里的印花税、注册费等 $<input id="onRoad" inputmode="decimal"></label>
+<label class="wide">折旧方法<select id="dep"><option value="pool">小企业简化折旧（年营业额低于 $1,000 万）<option value="dv">一般折旧（余额递减，每年 25%）</select></label>
+<label class="wide">卖车价（占落地价 %，改持有年数会自动重估）<input id="resale" inputmode="decimal"></label></fieldset></details>
+<button type="button" id="reset">恢复默认</button>
+</form>
+<div aria-live="polite"><p id="lead"></p><p class="big" id="net"></p><p id="sub"></p><p class="warn" id="bad" hidden></p><div id="bars" style="margin-top:18px"></div><p class="note" id="made" style="margin-top:12px"></p><p class="note" id="method" style="margin-top:6px"></p><div id="warns"></div></div>
+</section>
+<section class="band"><h2>三种买法对比</h2><p class="note" id="waysNote" style="margin-top:8px"></p><div class="scroll"><table><thead><tr><th>买法<th>税后总成本<th>少赚的利息<th>两项合计<th>合计减卖车款</tr></thead><tbody id="ways"></tbody></table></div><p class="note" id="leaseNote" style="margin-top:10px"></p><p class="note" style="margin-top:8px">“少赚的利息”是这些钱不买车、留在 offset 里能省的利息（没有 offset 就填存款或投资的年收益），付得越早，少赚越多。Novated lease 要雇主同意才能做，车的费用从工资里付，不能再抵生意收入。</p></section>
+<section class="band wash two"><div><h2>用 ABN 买的车，卖掉时要还回一部分</h2><p class="note" style="margin-top:8px"><span id="saleWay"></span>折旧抵得越多，卖车时要补的税通常越多。卖车价是估计值，可以在上面的“养车费、折旧和卖车价”里改。</p></div><dl id="sale"></dl></section>
+<section class="band"><h2>Tesla Model Y 四个版本对比</h2><p class="note" id="carNote" style="margin-top:8px"></p><div class="scroll"><table><thead><tr><th>版本<th>落地价<th id="payHead">月供<th>抵税省下<th>税后总成本<th>总成本减卖车款</tr></thead><tbody id="cars"></tbody></table></div><p class="note" style="margin-top:10px">点版本名，把它填进上面的表单。价格来自 <a href="https://www.tesla.com/en_au/modely/design">Tesla 澳洲官网</a>，2026 年 12 月 26 日查，昆州、生意注册、白色标配。各版本的保险、充电和保养费用用的是同一个数，实际上贵的版本保险通常更高。</p></section>
+<section class="band wash"><h2>用 ABN 买，每年少交多少税</h2><div class="scroll"><table><thead><tr><th>年份<th>可抵的折旧<th>可抵的利息<th>可抵的养车费<th>少交的税</tr></thead><tbody id="rows"></tbody></table></div><p class="note" id="rowNote" style="margin-top:10px"></p></section>
+<section class="band two"><div><h2>要知道的几件事</h2><ul>
+<li>生意用途要有 logbook 支持：连续记录至少 12 周。从家到固定工作地点的通勤一般不算。</li>
+<li>cents per km 不用 logbook，但每年最多算 5,000 公里，也不能另外抵折旧和利息。</li>
+<li>Sole trader 没有电车的 FBT 优惠，那是雇主给员工的福利才有的。</li>
+<li>抵扣 $100 不是省 $100，只省你的税率那部分，比如约 $32。为了抵税去买不需要的车，还是亏的。</li></ul></div>
+<div><h2>怎么算的</h2><ul>
+<li>假设在财年第一天买车，每年按整年算，税率用 2026–27 年的（最低一档从 2027 年 7 月起降到 14%）。中途买车，第一年的利息和养车费会少一些。</li>
+<li>简化折旧假设池里只有这辆车：第一年 15%，之后每年 30%，余额低于 $20,000 时一次抵完。</li>
+<li>折旧和买车 GST 按 2026–27 年车价上限 $69,883 封顶。</li>
+<li>车的费用超过生意利润时，亏损只留到以后抵生意收入，不抵工资。符合条件的人可以更早抵。</li>
+<li>持有越久越不准：没算涨价、过保后的维修和电池老化。卖车价按 5 年后剩 40% 推算，10 年约 16%。logbook 一般 5 年要重做一次。</li>
+<li>没算 HELP 还款和 Medicare 附加税。三种买法都可能影响它们，novated lease 的影响通常更大。</li>
+<li>小企业税收减免（每年最多 $1,000）已算在内：抵扣越多，减免可能越少。</li>
+<li>Novated lease 的算法和<a href="https://chrisudf.github.io/novated-lease-site/zh/">这个 novated lease 计算器</a>一致：开办费 $500、每年管理费 $300、前两个月不付租金，雇主把 GST 省下的部分给你。</li></ul></div></section>
+<footer class="band wash"><p class="note">规则核对于 2026 年 12 月 26 日：<a href="https://www.ato.gov.au/businesses-and-organisations/small-business-newsroom/car-thresholds-from-1-july">车价上限</a>、<a href="https://www.ato.gov.au/about-ato/new-legislation/in-detail/businesses/20000-dollars-instant-asset-write-off">$20,000 一次抵扣</a>、<a href="https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/depreciation-and-capital-expenses-and-allowances/simpler-depreciation-for-small-business/small-business-pool-calculations">小企业折旧池</a>、<a href="https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/work-related-deductions/cars-transport-and-travel/motor-vehicle-and-car-expenses/expenses-for-a-car-you-own-or-lease/cents-per-kilometre-method">cents per km</a>、<a href="https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/in-detail/rules-for-specific-transactions/business-asset-transactions/gst-and-the-disposal-of-capital-assets">卖车的 GST</a>。填的数字只在浏览器里计算。仅供参考，不是税务或财务建议，也没有税务代理审过，决定前请问会计。</p></footer>
+</main>
+<script src="calc.js"></script>
+<script>{
+const $=id=>document.getElementById(id),{compute,DEFAULTS,LCT_LIMIT,resaleGuess}=ABN;
+const CARS=[['RWD',62969,2269],['Long Range AWD',73169,2469],['Model Y L',79289,2589],['Performance',89489,2789]];
+const max={price:300000,profit:5000000,other:5000000,rate:40,offset:20,leaseRate:40,deposit:300000,balloon:70,km:100000,energy:100,insurance:20000,service:20000,rego:5000,onRoad:50000,resale:100};
+const money=n=>(Math.round(n)<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-AU');
+const fill=v=>{for(const[k,x]of Object.entries(v)){const e=$(k);if(e)e.type==='checkbox'?e.checked=x:e.value=x}};
+function read(){const v={};let ok=true;for(const k of Object.keys(DEFAULTS)){const e=$(k);
+ if(e.type==='checkbox')v[k]=e.checked;else if(k==='pay'||k==='dep')v[k]=e.value;
+ else{const t=e.value.replace(/[$,%\s]/g,''),n=Number(t);const off=e.closest('[data-loan]')?.hidden;
+  const good=t!==''&&Number.isFinite(n)&&n>=(k==='price'?1000:0)&&n<=(max[k]??100);
+  e.setAttribute('aria-invalid',!good&&!off);v[k]=good?n:DEFAULTS[k];if(!good&&!off)ok=false}}
+ if(v.onRoad>=v.price){ok=false;$('onRoad').setAttribute('aria-invalid',true)}
+ if(v.pay==='loan'&&v.deposit>v.price){ok=false;$('deposit').setAttribute('aria-invalid',true)}
+ return ok?v:null}
+function draw(){
+ const loan=$('pay').value==='loan';document.querySelectorAll('[data-loan]').forEach(e=>e.hidden=!loan);
+ $('bizOut').textContent=$('business').value+'%';
+ const v=read();$('bad').hidden=!!v;if(!v){$('bad').textContent='有一格的数字填得不对（红框），下面仍是上一次的结果。';return}
+ const r=compute(v),b=r.best,n=v.years;
+ $('lead').textContent=`ABN ${loan?'贷款':'全款'}，持有 ${n} 年的税后总成本`;
+ $('net').textContent=money(b.net);
+ $('sub').textContent=`包括车价${loan?'、贷款利息':''}和 ${n} 年养车费，没减卖车的钱。比不抵税少花 ${money(b.gross-b.net)}`+(loan?`。月供 ${money(b.loan.pay)}，还 ${v.term} 年${b.loan.left?`；第 ${n} 年底还欠 ${money(b.loan.left)}，要一次还清（已算在内）`:b.loan.balloon?`，贷款最后一次还尾款 ${money(b.loan.balloon)}`:''}。`:'。');
+ const care=Math.round(b.gross)-Math.round(v.price)-Math.round(b.loan.total);
+ $('made').textContent=`抵税前总花费 = 车价 ${money(v.price)}${loan?` + 利息 ${money(b.loan.total)}`:''} + 养车费 ${money(care)}（第一年的注册费已在车价里）。`;
+ const share=k=>b.claim?b.taxSaved*b[k]/b.claim:0;
+ const list=[['抵税前总花费',b.gross,'all'],['拿回买车的 GST',-b.carCredit],['拿回养车的 GST',-b.runGst]];
+ if(b.method==='km')list.push(['按公里抵税',-share('running')]);else list.push(['折旧抵税',-share('dep')],...(loan?[['利息抵税',-share('interest')]]:[]),['养车费抵税',-share('running')]);
+ let at=b.gross;
+ $('bars').innerHTML=list.map(([t,x,all])=>{const w=Math.abs(x)/b.gross*100;let left=0;if(!all){at+=x;left=at/b.gross*100}
+  return`<div class="row"><span>${t}</span><span class="bar"><i class="${all||''}" style="left:${left}%;width:${w}%"></i></span><b>${money(x)}</b></div>`}).join('')
+  +`<div class="row last"><span>税后总成本</span><span class="bar"><i style="left:0;width:${b.net/b.gross*100}%"></i></span><b>${money(b.net)}</b></div>`;
+ const o=b.method==='km'?r.logbook:r.km,name=m=>m==='km'?'cents per km（按公里）':'logbook（按实际费用）';
+ $('method').textContent=v.business&&o.net-b.net<1?'logbook 和 cents per km 两种方法结果一样。':v.business?`用的是 ${name(b.method)}，比 ${name(o.method)}多省 ${money(o.net-b.net)}。`:'没有生意用途，就没有可以抵的。';
+ const w=[];
+ if(v.price>LCT_LIMIT)w.push(`车价超过 ${money(LCT_LIMIT)}，可能含豪华车税，GST 只是粗估。`);
+ if(b.rows.some(x=>x.carried>1))w.push('有些年份车的费用超过生意利润，超出的部分留到以后再抵。'+(b.carried>1?`第 ${n} 年底还有 ${money(b.carried)} 没抵掉。`:''));
+ $('warns').innerHTML=w.map(t=>`<p class="warn">${t}</p>`).join('');
+ $('carNote').textContent=`按上面填的条件算：ABN ${loan?'贷款':'全款'}、持有 ${n} 年、生意用途 ${v.business}%、${loan?`分 ${v.term} 年还、利率 ${v.rate}%`:'没有利息'}。`;
+ $('payHead').hidden=!loan;
+ $('cars').innerHTML=CARS.map(([t,price,onRoad],k)=>{const q=compute({...v,price,onRoad,rego:850,deposit:Math.min(v.deposit,price)}),c=q.best;
+  return`<tr><td><button type="button" data-car="${k}"${v.price===price?' aria-pressed="true"':''}>${t}</button></td>${[price,...(loan?[c.loan.pay]:[]),c.gross-c.net,c.net,q.sale.net].map(x=>`<td>${money(x)}</td>`).join('')}</tr>`}).join('');
+ const names={loan:'ABN 贷款',cash:'ABN 全款',lease:'Novated lease'},ok=r.ways.filter(x=>!x.why),low=Math.min(...ok.map(x=>x.total)),lease=r.ways[2];
+ $('waysNote').textContent=`同一辆车，持有 ${n} 年。ABN 贷款 ${v.term} 年 ${v.rate}%，novated lease ${v.leaseRate}%，offset ${v.offset}%。`;
+ $('ways').innerHTML=r.ways.map(x=>x.why?`<tr><td>${names[x.id]}</td><td colspan="4">${x.why==='wages'?'工资不够付，先在上面填工资':'车价超过豪华车税门槛，没有 FBT 豁免'}</td></tr>`
+  :`<tr class="${x.total-low<1?'best':''}"><td>${names[x.id]}${x.total-low<1&&ok.length>1?'（最低）':''}</td>${[x.net,x.lost,x.total,x.sold].map(y=>`<td>${money(y)}</td>`).join('')}</tr>`).join('');
+ $('leaseNote').textContent=lease.why?'':`Novated lease 租 ${lease.term} 年，到手工资每月少约 ${money(lease.monthly)}，租期结束付残值（residual）${money(lease.residual)}，车就是你的${n>lease.term?'，之后的养车费自己付':''}。这里把“其他应税收入”都当作工资。`;
+ $('saleWay').textContent=`这里算的是 ABN ${loan?'贷款':'全款'}（跟着上面选的付款方式变），不含少赚的利息。Novated lease 付完残值后车是私人的，卖车一般不用交 GST 和补税。`;
+ const s=r.sale;
+ $('sale').innerHTML=[['卖车价',s.price],['要交的 GST',-s.gst],['要补的所得税',-s.tax],['卖车到手',s.keep,1],['税后总成本减卖车到手',s.net,1]].map(([t,x,c])=>`<dt class="${c?'sum':''}">${t}</dt><dd class="${c?'sum':''}">${money(x)}</dd>`).join('');
+ $('rows').innerHTML=b.rows.map((x,k)=>`<tr><td>第 ${k+1} 年</td>${[x.dep,x.interest,x.running,x.saved].map(y=>`<td>${money(y)}</td>`).join('')}</tr>`).join('');
+ const done=b.rows.findIndex((x,k)=>k&&x.dep<.5&&b.rows[0].dep>.5);
+ $('rowNote').textContent=(done>0?`折旧在第 ${done} 年抵完了：按小企业简化折旧，剩余不到 $20,000 时当年一次抵完，所以之后是 $0。`:'')+'中间三列是可以从收入里扣掉的金额，只算生意用途部分，不含已拿回的 GST。最后一列才是真正省下的钱。';
+}
+fill(DEFAULTS);let own=false;$('form').addEventListener('input',e=>{if(e.target.id==='resale')own=true;if(e.target.id==='years'&&!own)$('resale').value=resaleGuess(+$('years').value);draw()});$('form').addEventListener('submit',e=>e.preventDefault());
+$('cars').addEventListener('click',e=>{const k=e.target.dataset.car;if(!k)return;fill({price:CARS[k][1],onRoad:CARS[k][2],rego:850});draw();document.querySelector(`[data-car="${k}"]`).focus()});
+$('reset').addEventListener('click',()=>{own=false;fill(DEFAULTS);draw()});draw();
+const h=window.claude?.hot;h?.snapshot?.(()=>Object.fromEntries(Object.keys(DEFAULTS).map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value])));
+h?.ready?.(d=>{if(d&&d.price!==undefined){fill(d);own=+d.resale!==resaleGuess(+d.years);draw()}});
+}</script></body></html>
